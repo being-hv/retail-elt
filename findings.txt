@@ -1,0 +1,9 @@
+Retail ELT Lab — Findings
+Raw inputs: 500 customers, 20 products, 5,100 raw observations. All three SQLite row counts match the CSV inputs.
+Grain: 5,000 distinct raw order IDs; 100 extra exact duplicate observations. Identical repeated records inflate uncleaned counts; the original raw table is preserved while staging removes duplicates and excludes conflicting IDs.
+Quality: 173 missing customer IDs (unattributed orders); 53 invalid or nonpositive quantities (possible returns/errors); 58 invalid/missing dates (excluded from month-based analysis); 98 label variants normalized. Unknown product and nonblank customer references: 0 and 0 respectively.
+Analysis: 3,355 qualifying delivered orders, 10,013 units, 751,840.87 estimated catalog value. This is not recognized revenue and excludes non-delivered statuses and nonpositive quantities.
+Reconciliation: reference has 5,000 rows. Key coverage: 5,000 shared, 0 raw-only, 0 reference-only keys. 5,000 matched valuations comparable; 51 exceed 0.01. Net reference minus raw = 19,611.30; sum of absolute differences = 19,611.30. Of discrepant valuations, 51 show a negative raw quantity and positive reference quantity. Such sign changes affect valuation but require business confirmation. Duplicate removal and field-level differences explain why raw rows and curated/reference outputs must not be treated as identical. See detailed field comparison above.
+Conclusion: Preserve raw data, enforce dimension-key checks, quarantine ambiguous order records, and use transparent business rules and independent reconciliation before publishing retail KPIs.
+Leading product: Smart Watch, 124,993.75 estimated delivered catalog value.
+Peak month: 2025-08; 31 qualifying orders excluded from the monthly analysis because dates are invalid.
